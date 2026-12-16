@@ -17,7 +17,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Cache vcpkg static OpenSSL
+        id: cache-vcpkg
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg\installed
+          key: vcpkg-x64-windows-static-openssl-v1
+
       - name: Install static OpenSSL (vcpkg)
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -48,9 +56,24 @@ jobs:
       - name: Build Release
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          cmake --build build --config Release --parallel
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ErrorActionPreference = "Continue"
+          & cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Host "==== FIRST BUILD ERRORS ===="
+            Select-String -Path build.log -Pattern 'error C[0-9]+|error LNK[0-9]+|fatal error|error MSB[0-9]+' |
+              Select-Object -First 80 | ForEach-Object { Write-Host $_.Line }
+            Write-Host "==== END BUILD ERRORS ===="
+            exit $code
+          }
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Verify executable and package
         shell: pwsh
