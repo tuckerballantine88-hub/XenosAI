@@ -491,6 +491,11 @@ inline double roundTripTakerFeeUSD(int contracts, double entryPriceDollars, doub
     return takerFeeUSD(contracts, entryPriceDollars, multiplier) + takerFeeUSD(contracts, exitPriceDollars, multiplier);
 }
 
+// Standard taker fee benchmark used to measure maker-execution savings.
+inline double benchmarkTakerFeeUSD(int contracts, double priceDollars) {
+    return takerFeeUSD(contracts, priceDollars, 1.0);
+}
+
 // Conservative worst-case fee used by the hard cash-floor gate:
 // entry taker fee plus an exit taker fee at the fee-curve maximum (P = 0.50).
 inline double worstCaseBuyFeeUSD(int contracts, double entryPriceDollars, double multiplier = 1.0) {
