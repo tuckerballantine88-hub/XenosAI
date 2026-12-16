@@ -1,0 +1,127 @@
+name: Build and Release XenosAI
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install static OpenSSL (vcpkg)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $vcpkg = $env:VCPKG_INSTALLATION_ROOT
+          if ([string]::IsNullOrWhiteSpace($vcpkg)) { $vcpkg = "C:\vcpkg" }
+          if (-not (Test-Path "$vcpkg\vcpkg.exe")) {
+            Write-Host "vcpkg not found at $vcpkg"
+            exit 1
+          }
+          & "$vcpkg\vcpkg.exe" install openssl:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "VCPKG_ROOT=$vcpkg"
+
+      - name: Configure (CMake / MSVC x64 / static OpenSSL)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $vcpkg = $env:VCPKG_INSTALLATION_ROOT
+          if ([string]::IsNullOrWhiteSpace($vcpkg)) { $vcpkg = "C:\vcpkg" }
+          cmake -S . -B build -A x64 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DOPENSSL_ROOT_DIR="$vcpkg\installed\x64-windows-static" `
+            -DOPENSSL_USE_STATIC_LIBS=TRUE `
+            -DCMAKE_TOOLCHAIN_FILE="$vcpkg\scripts\buildsystems\vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify executable and package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "build\Release\XenosAI.exe"
+          if (-not (Test-Path $exe)) {
+            Write-Host "Missing $exe"
+            Get-ChildItem -Recurse build | Select-Object FullName
+            exit 1
+          }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item $exe "dist\XenosAI.exe" -Force
+          Copy-Item README.md "dist\README.md" -Force
+          Compress-Archive -Path "dist\XenosAI.exe","dist\README.md" -DestinationPath "dist\XenosAI-v1.0.0-win64.zip" -Force
+          Get-FileHash "dist\XenosAI.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  XenosAI.exe" } | Set-Content -Encoding ascii "dist\XenosAI.exe.sha256"
+          Get-Item "dist\XenosAI.exe","dist\XenosAI-v1.0.0-win64.zip","dist\XenosAI.exe.sha256" | Select-Object Name,Length
+          Get-Content "dist\XenosAI.exe.sha256"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XenosAI-v1.0.0-win64
+          path: |
+            dist/XenosAI.exe
+            dist/XenosAI-v1.0.0-win64.zip
+            dist/XenosAI.exe.sha256
+            dist/README.md
+          if-no-files-found: error
+
+      - name: Publish polished GitHub release v1.0.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          $tag = "v1.0.0"
+          $sha = "${{ github.sha }}"
+          $notes = @"
+          # XenosAI v1.0.0 — Windows 11 x64
+
+          Native C++20 Win32 / Direct3D 11 / Dear ImGui + ImPlot / Kalshi + Coinbase, Kraken, Bitstamp WebSocket desktop terminal. Live-only: no practice mode, demo mode, preset balance, or simulated P&L.
+
+          ## Download
+          - **XenosAI.exe** — self-contained Windows 11 x64 executable (static CRT + static OpenSSL; no installer required)
+          - **XenosAI-v1.0.0-win64.zip** — executable + README
+          - **XenosAI.exe.sha256** — SHA-256 checksum
+
+          ## Highlights
+          - 60 FPS Direct3D 11 flip-discard VSync UI with DWM dark/light sync and rounded corners
+          - Live Kalshi v2 API with Ed25519 / RSA-PSS request signing and DPAPI-encrypted local vault
+          - Guarded Auto-Trade (default OFF), hard $5.00 cash floor, UUIDv4 order IDs, emergency cancel-all
+          - Smart Mode all-market scanner with post-fee EV, spread/depth, favorite-longshot bias, and time velocity ranking
+          - 7-day SQLite WAL candle history, multi-exchange spot WebSockets, ImPlot candlestick canvas with overlays and 10x replay
+          - Strategy A momentum, Strategy B late-window $1/sec cushion lock-in, profit-lock, bailout stop-loss, walk-forward validation
+          - Stats: callout accuracy, W/L streak, realized/unrealized P/L, equity curve, maker-vs-taker execution leak detector
+
+          ## First run
+          1. Launch XenosAI.exe
+          2. Open Setup and add your Kalshi API Key ID + unencrypted Ed25519 or RSA private-key PEM
+          3. Run Test Live Connection & Fee Tier, set guardrails, then Go to Terminal
+
+          Auto-Trade always starts OFF. Requires your own live Kalshi account credentials; no API keys are included.
+          "@
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete $tag --repo "${{ github.repository }}" --yes --cleanup-tag
+          }
+          gh release create $tag --repo "${{ github.repository }}" --target $sha --title "XenosAI v1.0.0" --notes $notes `
+            "dist\XenosAI.exe#XenosAI.exe (Windows 11 x64, self-contained)" `
+            "dist\XenosAI-v1.0.0-win64.zip#XenosAI v1.0.0 (exe + README)" `
+            "dist\XenosAI.exe.sha256#SHA-256 checksum"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release view $tag --repo "${{ github.repository }}"
