@@ -2,6 +2,7 @@
 
 #include <objbase.h>
 #include <shlobj.h>
+#include <knownfolders.h>
 #include <shobjidl.h>
 #include <gdiplus.h>
 
