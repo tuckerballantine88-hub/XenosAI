@@ -184,8 +184,8 @@ void ThemeEngine::applyStyle() {
     ps.LegendPadding = ImVec2(8.0f, 6.0f);
     ps.LegendInnerPadding = ImVec2(6.0f, 4.0f);
     ps.PlotBorderSize = 1.0f;
-    ps.MinorGridSize = 5.0f;
-    ps.MajorGridSize = 5.0f;
+    ps.MinorGridSize = ImVec2(1.0f, 1.0f);
+    ps.MajorGridSize = ImVec2(1.0f, 1.0f);
     ps.PlotDefaultSize = ImVec2(500.0f, 320.0f);
     ps.Colors[ImPlotCol_FrameBg] = p.cardBg;
     ps.Colors[ImPlotCol_PlotBg] = dark ? ImVec4(p.windowBg.x + 0.012f, p.windowBg.y + 0.012f, p.windowBg.z + 0.018f, 1.0f) : p.cardBg;
