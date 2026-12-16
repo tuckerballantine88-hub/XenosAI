@@ -8,6 +8,7 @@
 #endif
 #include <windows.h>
 #include <wincrypt.h>
+#include <objbase.h>
 #include <shlobj.h>
 
 #include <nlohmann/json.hpp>

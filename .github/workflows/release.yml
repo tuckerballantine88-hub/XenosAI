@@ -57,23 +57,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
-          & cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
+          & cmake --build build --config Release --parallel 2 2>&1 | Tee-Object -FilePath build.log
           $code = $LASTEXITCODE
           if ($code -ne 0) {
-            Write-Host "==== FIRST BUILD ERRORS ===="
-            Select-String -Path build.log -Pattern 'error C[0-9]+|error LNK[0-9]+|fatal error|error MSB[0-9]+' |
-              Select-Object -First 80 | ForEach-Object { Write-Host $_.Line }
+            Write-Host "==== FIRST BUILD ERRORS (with context) ===="
+            Select-String -Path build.log -Pattern 'error C[0-9]+|error LNK[0-9]+|fatal error|error MSB[0-9]+' -Context 2,2 |
+              Select-Object -First 18 | ForEach-Object {
+                Write-Host ("PRE: " + ($_.Context.PreContext -join " | "))
+                Write-Host ("ERR: " + $_.Line)
+                Write-Host ("POST: " + ($_.Context.PostContext -join " | "))
+              }
             Write-Host "==== END BUILD ERRORS ===="
             exit $code
           }
-
-      - name: Upload build log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-          if-no-files-found: ignore
 
       - name: Verify executable and package
         shell: pwsh
