@@ -389,7 +389,7 @@ void CoachPanel::drawOrderControls(const ThemePalette& p) {
         liveSpread = std::max(0.0, book_.yesAsk - book_.yesBid);
         liveDepth = (side == "yes") ? book_.yesAskSize : book_.noAskSize;
         const double fair = (side == "yes") ? signal_.fairYes : signal_.fairNo;
-        suggestedPrice = static_cast<double>(OrderGuard::optimizeMakerPriceCents(side, book_, fair, true));
+        suggestedPrice = static_cast<double>(Engine::OrderGuard::optimizeMakerPriceCents(side, book_, fair, true));
         if (liveSpread > 3.0 + 1e-6 || liveDepth < 10.0) canCopy = false;
     }
 
