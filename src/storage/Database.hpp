@@ -54,7 +54,7 @@ private:
     bool ensureSchemaLocked();
     bool writeBatchLocked(const Batch& b);
     Batch takeQueues();
-    bool queuesEmpty() const;
+    bool queuesEmpty();
     void writerLoop();
 
     sqlite3* db_ = nullptr;

@@ -113,5 +113,4 @@ private:
     int64_t lastFeeTierMs_ = 0;
 };
 
-} // namespace Engine
-} // namespace XenosAI
+} // namespace XenosAI::Engine

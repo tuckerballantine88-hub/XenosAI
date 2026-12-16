@@ -17,7 +17,7 @@ namespace XenosAI::Engine {
 using App::AppContext;
 using App::AppState;
 using App::FeeCache;
-using App::FeeMath;
+namespace FeeMath = App::FeeMath;
 using App::MarketQuote;
 using App::OrderBook;
 using App::ScanPick;

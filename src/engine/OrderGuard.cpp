@@ -30,7 +30,7 @@ using App::AppContext;
 using App::AppState;
 using App::BalanceSnapshot;
 using App::EquityPoint;
-using App::FeeMath;
+namespace FeeMath = App::FeeMath;
 using App::MarketQuote;
 using App::OrderBook;
 using App::OrderRecord;

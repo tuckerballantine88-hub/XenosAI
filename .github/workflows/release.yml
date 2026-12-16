@@ -89,17 +89,6 @@ jobs:
           Get-Item "dist\XenosAI.exe","dist\XenosAI-v1.0.0-win64.zip","dist\XenosAI.exe.sha256" | Select-Object Name,Length
           Get-Content "dist\XenosAI.exe.sha256"
 
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: XenosAI-v1.0.0-win64
-          path: |
-            dist/XenosAI.exe
-            dist/XenosAI-v1.0.0-win64.zip
-            dist/XenosAI.exe.sha256
-            dist/README.md
-          if-no-files-found: error
-
       - name: Publish polished GitHub release v1.0.0
         shell: pwsh
         env:

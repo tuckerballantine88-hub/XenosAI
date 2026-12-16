@@ -455,7 +455,7 @@ Database::Batch Database::takeQueues() {
     return b;
 }
 
-bool Database::queuesEmpty() const {
+bool Database::queuesEmpty() {
     std::lock_guard<std::mutex> lk(qMutex_);
     return candleQ_.empty() && calloutQ_.empty() && fillQ_.empty() && equityQ_.empty();
 }
