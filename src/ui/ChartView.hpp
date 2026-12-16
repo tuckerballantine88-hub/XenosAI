@@ -46,7 +46,7 @@ private:
 
     std::vector<App::Candle> bars_;
     std::vector<App::Candle> displayBars_;
-    ChartAnalyticsSnapshot overlay_;
+    Engine::ChartAnalyticsSnapshot overlay_;
     std::vector<double> xs_;
     std::vector<App::SrZone> srZones_;
 
