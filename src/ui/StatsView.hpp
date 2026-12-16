@@ -81,10 +81,10 @@ private:
     void refreshSnapshot();
     void computeStats();
     void rebuildChartArrays();
-    void drawKpiCards(const ThemePalette& p, float dt);
-    void drawPnlCurve(const ThemePalette& p);
-    void drawLeakAndWalkForward(const ThemePalette& p);
-    void drawPositionsAndLog(const ThemePalette& p, float dt);
+    void drawKpiCards(const App::ThemePalette& p, float dt);
+    void drawPnlCurve(const App::ThemePalette& p);
+    void drawLeakAndWalkForward(const App::ThemePalette& p);
+    void drawPositionsAndLog(const App::ThemePalette& p, float dt);
 };
 
 } // namespace XenosAI::UI

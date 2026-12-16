@@ -51,12 +51,12 @@ private:
 
     void applyBuffersToConfig();
     bool saveCurrentConfig(std::string* error);
-    void drawHeader(const ThemePalette& p);
-    void drawStepper(const ThemePalette& p, float dt);
-    void drawStepShortcut(const ThemePalette& p);
-    void drawStepKeys(const ThemePalette& p);
-    void drawStepGuardrails(const ThemePalette& p);
-    void drawStepWalkthrough(const ThemePalette& p);
+    void drawHeader(const App::ThemePalette& p);
+    void drawStepper(const App::ThemePalette& p, float dt);
+    void drawStepShortcut(const App::ThemePalette& p);
+    void drawStepKeys(const App::ThemePalette& p);
+    void drawStepGuardrails(const App::ThemePalette& p);
+    void drawStepWalkthrough(const App::ThemePalette& p);
 };
 
 } // namespace XenosAI::UI

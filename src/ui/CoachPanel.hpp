@@ -47,11 +47,11 @@ private:
     int64_t lastOrderMs_ = 0;
 
     void refreshSnapshot();
-    void drawSignalCard(const ThemePalette& p);
-    void drawGuide(const ThemePalette& p);
-    void drawSettlementGauge(const ThemePalette& p, float dt);
-    void drawOrderControls(const ThemePalette& p);
-    void drawPicksDrawer(const ThemePalette& p, float dt);
+    void drawSignalCard(const App::ThemePalette& p);
+    void drawGuide(const App::ThemePalette& p);
+    void drawSettlementGauge(const App::ThemePalette& p, float dt);
+    void drawOrderControls(const App::ThemePalette& p);
+    void drawPicksDrawer(const App::ThemePalette& p, float dt);
     void selectMarket(const App::MarketQuote& m);
 };
 

@@ -10,6 +10,7 @@
 #include <wincrypt.h>
 #include <objbase.h>
 #include <shlobj.h>
+#include <knownfolders.h>
 
 #include <nlohmann/json.hpp>
 

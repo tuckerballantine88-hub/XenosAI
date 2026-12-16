@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <objbase.h>
 #include <shlobj.h>
+#include <knownfolders.h>
 
 #include <sqlite3.h>
 
