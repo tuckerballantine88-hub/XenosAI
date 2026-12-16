@@ -600,7 +600,7 @@ struct AppState {
     std::vector<SrZone> srZones;
     Signal currentSignal;
     WalkForwardReport walkForward;
-    WsStatus wsStatus[kFeedCount];
+    std::array<WsStatus, kFeedCount> wsStatus{};
     double priorDayHigh = 0.0;
     double priorDayLow = 0.0;
     bool hasPriorDay = false;

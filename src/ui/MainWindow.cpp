@@ -490,7 +490,7 @@ void MainWindow::draw(float dt) {
         const ImVec4 bg = WithAlpha(p.accentRed, 0.78f + 0.16f * t);
         if (PillButton("##topEmergency", ImVec2(xEmer, ctrlY), ImVec2(emerW, ctrlH), "EMERGENCY STOP / CANCEL ALL",
                        bg, ImVec4(1, 1, 1, 1), p.accentRed, ctx_->boldFont, 11.5f)) {
-            ctx_->guard && ctx_->guard->triggerEmergencyStop();
+            if (ctx_->guard) ctx_->guard->triggerEmergencyStop();
             refreshSnapshots(true);
         }
     }
