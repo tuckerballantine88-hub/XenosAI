@@ -101,7 +101,7 @@ jobs:
           $ErrorActionPreference = "Continue"
           $tag = "v1.0.0"
           $sha = "${{ github.sha }}"
-          $notes = @"
+          $notes = @'
           # XenosAI v1.0.0 — Windows 11 x64
 
           Native C++20 Win32 / Direct3D 11 / Dear ImGui + ImPlot / Kalshi + Coinbase, Kraken, Bitstamp WebSocket desktop terminal. Live-only: no practice mode, demo mode, preset balance, or simulated P&L.
@@ -126,7 +126,7 @@ jobs:
           3. Run Test Live Connection & Fee Tier, set guardrails, then Go to Terminal
 
           Auto-Trade always starts OFF. Requires your own live Kalshi account credentials; no API keys are included.
-          "@
+          '@
           gh release view $tag --repo "${{ github.repository }}" *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release delete $tag --repo "${{ github.repository }}" --yes --cleanup-tag
