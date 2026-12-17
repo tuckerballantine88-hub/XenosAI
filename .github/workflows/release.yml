@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: xenosai-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows-x64:
     runs-on: windows-latest
